@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#008080" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="WordWarp" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>WordWarp - Dictionary</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 13px;
+      background: #008080;
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: #000;
+    }
+
+    /* ── App shell ── */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #d4d0c8;
+    }
+
+    /* ── Title bar (slim, mobile-sized) ── */
+    .title-bar {
+      background: linear-gradient(to right, #000080, #1084d0);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .title-bar-text {
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-icon {
+      width: 18px; height: 18px;
+      background: #ffffaa;
+      border: 1px solid #aa8800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #000;
+      flex-shrink: 0;
+    }
+
+    .title-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .title-btn {
+      width: 22px; height: 18px;
+      background: #d4d0c8;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #808080;
+      border-bottom: 1px solid #808080;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #000;
+      cursor: default;
+    }
+
+    /* ── Page banner ── */
+    .banner {
+      background: linear-gradient(to bottom, #003399, #0055cc 60%, #003399);
+      padding: 14px 14px 10px;
+      border-bottom: 2px solid #001166;
+      flex-shrink: 0;
+    }
+
+    .banner-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 26px;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .banner-sub {
+      font-size: 10px;
+      color: #99bbff;
+      margin-top: 2px;
+    }
+
+    /* ── Scrollable content ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #fff;
+      padding: 0;
+    }
+
+    /* ── Search section ── */
+    .search-section {
+      background: #eef3ff;
+      border-bottom: 1px solid #99aacc;
+      padding: 10px;
+    }
+
+    .search-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #000080;
+      margin-bottom: 6px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .form-input {
+      flex: 1;
+      height: 36px;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      padding: 0 8px;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 15px;
+      background: #fff;
+      outline: none;
+      min-width: 0;
+      border-radius: 0;
+      -webkit-appearance: none;
+    }
+
+    .form-input:focus {
+      border-top-color: #000080;
+      border-left-color: #000080;
+    }
+
+    .form-btn {
+      height: 36px;
+      padding: 0 14px;
+      background: #d4d0c8;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      color: #000;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-appearance: none;
+      border-radius: 0;
+    }
+
+    .form-btn:active {
+      border-top-color: #404040;
+      border-left-color: #404040;
+      border-right-color: #fff;
+      border-bottom-color: #fff;
+    }
+
+    /* ── Loading ── */
+    .loading-box {
+      display: none;
+      padding: 24px 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #000080;
+      background: #fff;
+    }
+
+    .loading-bar {
+      width: 200px;
+      height: 14px;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      margin: 8px auto 0;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .loading-fill {
+      height: 100%;
+      width: 50%;
+      background: repeating-linear-gradient(90deg, #000080 0, #000080 8px, #5588dd 8px, #5588dd 13px);
+      animation: loadbar 1.4s linear infinite;
+    }
+
+    @keyframes loadbar {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(260%); }
+    }
+
+    /* ── Error ── */
+    .error-box {
+      display: none;
+      background: #fff0f0;
+      border-bottom: 1px solid #cc0000;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #cc0000;
+    }
+
+    /* ── Welcome ── */
+    .welcome {
+      padding: 12px 14px;
+    }
+
+    .welcome p {
+      font-size: 12px;
+      line-height: 1.7;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .tip {
+      background: #fffff0;
+      border: 1px solid #cccc00;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    /* ── Result ── */
+    .result-area {
+      padding: 12px 14px 0;
+    }
+
+    .result-word {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 28px;
+      color: #000080;
+      border-bottom: 2px solid #000080;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+    }
+
+    .result-meta {
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    .sec-head {
+      font-size: 11px;
+      font-weight: bold;
+      color: #fff;
+      background: #003399;
+      padding: 4px 8px;
+      margin: 12px -14px 6px;
+      padding-left: 14px;
+    }
+
+    .def-item {
+      padding: 6px 0 6px 4px;
+      border-bottom: 1px dotted #ccc;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .def-num { font-weight: bold; color: #000080; }
+
+    .def-ex {
+      font-style: italic;
+      color: #555;
+      font-size: 11px;
+      padding-left: 12px;
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+
+    /* Simple/complex stacked on mobile */
+    .compare-stack {
+      margin: 4px 0;
+    }
+
+    .compare-block {
+      border: 1px solid #ccc;
+      margin-bottom: 6px;
+    }
+
+    .compare-block-head {
+      background: #000080;
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 8px;
+    }
+
+    .compare-block-body {
+      padding: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #222;
+    }
+
+    .compare-block.simple .compare-block-body { background: #f0f5ff; }
+    .compare-block.complex .compare-block-body { background: #fff5f0; }
+
+    .info-box {
+      border: 1px solid;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.7;
+      margin: 4px 0;
+      color: #333;
+    }
+
+    .etym-box { border-color: #ccbb66; background: #fffff0; }
+    .fact-box  { border-color: #cc9999; background: #fff5f5; }
+
+    /* ── History panel (collapsible, pinned to bottom) ── */
+    .history-panel {
+      flex-shrink: 0;
+      background: #d4d0c8;
+      border-top: 2px solid #808080;
+    }
+
+    .history-toggle {
+      width: 100%;
+      background: #d4d0c8;
+      border: none;
+      border-top: 1px solid #fff;
+      padding: 8px 12px;
+      text-align: left;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: bold;
+      color: #000080;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-toggle:active { background: #c8c4bc; }
+
+    .history-toggle-arrow {
+      font-size: 10px;
+      color: #555;
+      transition: transform 0.15s;
+    }
+
+    .history-toggle-arrow.open { transform: rotate(180deg); }
+
+    .history-body {
+      display: none;
+      padding: 6px 0 8px;
+      border-top: 1px solid #aaa;
+      background: #e8e4dc;
+    }
+
+    .history-body.open { display: block; }
+
+    .hist-item {
+      display: block;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: #000080;
+      text-decoration: underline;
+      cursor: pointer;
+      border-bottom: 1px dotted #ccc;
+    }
+
+    .hist-item:active { background: #ddeeff; }
+
+    .no-history {
+      padding: 6px 14px;
+      font-size: 12px;
+      color: #888;
+      font-style: italic;
+    }
+
+    .clear-hist {
+      display: block;
+      margin: 8px 14px 0;
+      background: #d4d0c8;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #404040;
+      border-bottom: 1px solid #404040;
+      padding: 4px 12px;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 12px;
+      color: #000;
+      cursor: pointer;
+      width: calc(100% - 28px);
+      text-align: center;
+    }
+
+    .clear-hist:active {
+      border-color: #404040 #fff #fff #404040;
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      background: #d4d0c8;
+      border-top: 1px solid #808080;
+      padding: 3px 8px;
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .status-pane {
+      border-top: 1px solid #808080;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #fff;
+      border-bottom: 1px solid #fff;
+      padding: 1px 6px;
+      font-size: 11px;
+    }
+
+    /* result bottom padding */
+    .result-bottom-pad { height: 16px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Title bar -->
+  <div class="title-bar">
+    <div class="title-bar-text">
+      <span class="title-icon">W</span>
+      WordWarp Dictionary
+    </div>
+    <div class="title-btns">
+      <div class="title-btn">_</div>
+      <div class="title-btn">&#9633;</div>
+      <div class="title-btn">&#10005;</div>
+    </div>
+  </div>
+
+  <!-- Banner -->
+  <div class="banner">
+    <div class="banner-title">&#128218; WordWarp</div>
+    <div class="banner-sub">Free online dictionary &mdash; Est. 2001</div>
+  </div>
+
+  <!-- Scrollable area -->
+  <div class="scroll-area">
+
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-label">&#128269; Look Up a Word</div>
+      <div class="search-row">
+        <input class="form-input" type="text" id="wordInput"
+          placeholder="Enter a word..."
+          autocomplete="off" autocorrect="off"
+          autocapitalize="none" spellcheck="false" />
+        <button class="form-btn" onclick="lookupWord()">Search</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-box" id="loading">
+      Searching dictionary database...<br>please wait
+      <div class="loading-bar"><div class="loading-fill"></div></div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-box" id="errorMsg"></div>
+
+    <!-- Results / welcome -->
+    <div id="resultArea">
+      <div class="welcome">
+        <p>Welcome to <strong>WordWarp</strong>. Type any word above and tap <strong>Search</strong> to get its full definition, origin, and more.</p>
+        <p>&#9658; Multiple definitions + examples<br>
+           &#9658; Simple &amp; complex explanations<br>
+           &#9658; Word origin &amp; etymology<br>
+           &#9658; Fun facts</p>
+        <div class="tip"><strong>Tip:</strong> Past searches are saved. Tap &ldquo;History&rdquo; below to find them.</div>
+      </div>
+    </div>
+
+  </div><!-- end scroll-area -->
+
+  <!-- History panel (collapsible, bottom) -->
+  <div class="history-panel">
+    <button class="history-toggle" onclick="toggleHistory()">
+      <span>&#128337; Search History</span>
+      <span class="history-toggle-arrow" id="histArrow">&#9650;</span>
+    </button>
+    <div class="history-body" id="historyBody">
+      <div id="historyArea">
+        <div class="no-history">No searches yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <div class="status-pane" id="statusText" style="flex:1;">Done</div>
+    <div class="status-pane">&#127757; Internet</div>
+  </div>
+
+</div>
+
+<script>
+  let history = JSON.parse(localStorage.getItem('wordwarp_history') || '[]');
+  let histOpen = false;
+  renderHistory();
+
+  function toggleHistory() {
+    histOpen = !histOpen;
+    document.getElementById('historyBody').classList.toggle('open', histOpen);
+    document.getElementById('histArrow').classList.toggle('open', histOpen);
+  }
+
+  function renderHistory() {
+    const el = document.getElementById('historyArea');
+    if (!history.length) {
+      el.innerHTML = '<div class="no-history">No searches yet.</div>';
+      return;
+    }
+    el.innerHTML =
+      history.map(w =>
+        `<span class="hist-item" onclick="searchWord('${w.replace(/'/g, "\\'")}')">&#9658; ${w}</span>`
+      ).join('') +
+      `<button class="clear-hist" onclick="clearHistory()">Clear History</button>`;
+  }
+
+  function addToHistory(word) {
+    const w = word.toLowerCase().trim();
+    history = [w, ...history.filter(x => x !== w)].slice(0, 30);
+    localStorage.setItem('wordwarp_history', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function clearHistory() {
+    history = [];
+    localStorage.removeItem('wordwarp_history');
+    renderHistory();
+  }
+
+  function searchWord(w) {
+    document.getElementById('wordInput').value = w;
+    // close history, scroll to top
+    histOpen = false;
+    document.getElementById('historyBody').classList.remove('open');
+    document.getElementById('histArrow').classList.remove('open');
+    document.querySelector('.scroll-area').scrollTop = 0;
+    lookupWord();
+  }
+
+  document.getElementById('wordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); lookupWord(); }
+  });
+
+  async function lookupWord() {
+    const word = document.getElementById('wordInput').value.trim();
+    if (!word) return;
+    document.getElementById('wordInput').blur();
+
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('resultArea').innerHTML = '';
+    document.getElementById('errorMsg').style.display = 'none';
+    document.getElementById('statusText').textContent = 'Connecting...';
+    document.querySelector('.scroll-area').scrollTop = 0;
+
+    try {
+      const res = await fetch('/api/define', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ word })
+      });
+
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || 'Unknown error');
+
+      addToHistory(word);
+      document.getElementById('statusText').textContent = 'Done';
+      document.getElementById('resultArea').innerHTML = buildResult(data);
+
+    } catch (err) {
+      document.getElementById('statusText').textContent = 'Error';
+      const e = document.getElementById('errorMsg');
+      e.innerHTML = '&#9888; ' + esc(err.message || 'Could not retrieve definition. Please try again.');
+      e.style.display = 'block';
+    } finally {
+      document.getElementById('loading').style.display = 'none';
+    }
+  }
+
+  function buildResult(d) {
+    const defs = (d.definitions || []).map((def, i) => `
+      <div class="def-item">
+        <span class="def-num">${i + 1}.</span> ${esc(def.meaning)}
+        ${def.example ? `<div class="def-ex">&ldquo;${esc(def.example)}&rdquo;</div>` : ''}
+      </div>`).join('');
+
+    return `
+      <div class="result-area">
+        <div class="result-word">${esc(d.word)}</div>
+        <div class="result-meta">
+          ${d.partOfSpeech ? `<em>${esc(d.partOfSpeech)}</em>` : ''}
+          ${d.pronunciation ? `&nbsp;&nbsp;${esc(d.pronunciation)}` : ''}
+        </div>
+
+        <div class="sec-head">Definitions</div>
+        ${defs || '<div class="def-item">No definitions found.</div>'}
+
+        <div class="sec-head">Simple vs. Complex</div>
+        <div class="compare-stack">
+          <div class="compare-block simple">
+            <div class="compare-block-head">&#128578; Simple Explanation</div>
+            <div class="compare-block-body">${esc(d.simpleDefinition || '—')}</div>
+          </div>
+          <div class="compare-block complex">
+            <div class="compare-block-head">&#128218; Complex / Academic</div>
+            <div class="compare-block-body">${esc(d.complexDefinition || '—')}</div>
+          </div>
+        </div>
+
+        <div class="sec-head">Word Origin &amp; Etymology</div>
+        <div class="info-box etym-box">&#128336; ${esc(d.etymology || 'Etymology not available.')}</div>
+
+        <div class="sec-head">Did You Know?</div>
+        <div class="info-box fact-box">&#9733; ${esc(d.funFact || 'No fun fact available.')}</div>
+
+        <div class="result-bottom-pad"></div>
+      </div>`;
+  }
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(String(str)));
+    return d.innerHTML;
+  }
+</script>
+</body>
+</html>
